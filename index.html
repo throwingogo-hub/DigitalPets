@@ -3,8 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Preview all idle, bounce, and greeting animations in the ShadowPets pixel-art collection.">
+  <meta name="description" content="Ten free-to-use pixel-art companions with 90 PNG frames, 30 GIF loops, and sprite sheets for games.">
   <meta name="theme-color" content="#090b12">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://throwingogo-hub.github.io/DigitalPets/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ShadowPets">
+  <meta property="og:title" content="ShadowPets — Pixel-art companions for your game">
+  <meta property="og:description" content="Meet ten animated night creatures. Preview every loop, then download the game-ready CC BY 4.0 asset pack.">
+  <meta property="og:url" content="https://throwingogo-hub.github.io/DigitalPets/">
+  <meta property="og:image" content="https://throwingogo-hub.github.io/DigitalPets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="The ten ShadowPets pixel-art companions arranged beside the ShadowPets title">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ShadowPets — Pixel-art companions for your game">
+  <meta name="twitter:description" content="Ten companions, 90 PNG frames, 30 GIF loops, and game-ready sprite sheets.">
+  <meta name="twitter:image" content="https://throwingogo-hub.github.io/DigitalPets/social-preview.png">
+  <meta name="twitter:image:alt" content="The ten ShadowPets pixel-art companions arranged beside the ShadowPets title">
   <title>ShadowPets Motion Lab</title>
   <style>
     :root {
@@ -128,6 +144,45 @@
       color: #c9cee0;
       font-size: clamp(17px, 2vw, 21px);
       line-height: 1.55;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 26px;
+    }
+
+    .hero-action {
+      display: inline-flex;
+      min-height: 46px;
+      padding: 0 17px;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      border: 1px solid var(--cyan);
+      background: var(--cyan);
+      box-shadow: 4px 4px 0 #05060a;
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: transform 120ms ease, box-shadow 120ms ease, color 120ms ease, background 120ms ease;
+    }
+
+    .hero-action.secondary { color: var(--paper); border-color: var(--paper); background: transparent; }
+    .hero-action:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #05060a; }
+    .hero-action:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+    .license-note {
+      color: var(--muted);
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
     }
 
     .stats {
@@ -520,6 +575,11 @@
       <p class="eyebrow">Throwingogo / Motion Archive 01</p>
       <h1>ShadowPets <span>Motion Lab</span></h1>
       <p class="lede">Thirty tiny loops. Ten night-black companions. Inspect every idle, bounce, and species-specific greeting on the background where your game will actually use it.</p>
+      <div class="hero-actions" aria-label="Get ShadowPets">
+        <a class="hero-action" href="https://github.com/throwingogo-hub/DigitalPets/releases/latest/download/ShadowPets.zip">Download asset pack ↓</a>
+        <a class="hero-action secondary" href="https://github.com/throwingogo-hub/DigitalPets">Star on GitHub ↗</a>
+        <span class="license-note">Game-ready · CC BY 4.0</span>
+      </div>
     </div>
     <div class="stats" aria-label="Collection statistics">
       <div class="stat"><strong>10</strong><span>Pets</span></div>
@@ -556,8 +616,8 @@
   </main>
 
   <footer class="shell footer">
-    <span>128×128 PNG frames · hard alpha · shared 17-colour palette</span>
-    <span><a href="README.md">Read the pack notes</a> · <a href="ShadowPets/Animations/SOURCE.md">View generation source</a></span>
+    <span>128×128 PNG frames · hard alpha · shared 17-colour palette · CC BY 4.0</span>
+    <span><a href="https://github.com/throwingogo-hub/DigitalPets#readme">Pack notes</a> · <a href="LICENSE-ASSETS.md">License</a> · <a href="ShadowPets/Animations/SOURCE.md">Generation source</a></span>
   </footer>
 
   <dialog id="viewer" aria-labelledby="viewer-title">

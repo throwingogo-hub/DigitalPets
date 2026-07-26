@@ -1,0 +1,48 @@
+name: Asset problem
+description: Report a broken file, visual defect, import issue, or gallery problem.
+title: "[Asset]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping keep the ShadowPets pack game-ready. Please identify the exact pet and file whenever possible.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Static PNG
+        - Animation PNG frames
+        - Animated GIF
+        - Packed sprite sheet
+        - Motion Lab website
+        - Release ZIP or checksum
+        - Documentation or license
+    validations:
+      required: true
+  - type: input
+    id: asset
+    attributes:
+      label: Pet or file path
+      placeholder: ShadowPets/Luna.png or ShadowPets/Animations/Luna/greet.gif
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include the engine/browser, import settings, expected result, and actual result.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot or minimal reproduction
+      description: Drag in a screenshot, project snippet, or steps that reproduce the problem.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Quick checks
+      options:
+        - label: I checked the live Motion Lab and the problem is still present.
+          required: true
+        - label: I searched existing issues for the same problem.
+          required: true

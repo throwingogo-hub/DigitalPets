@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 from collections import Counter
 from pathlib import Path
 
@@ -10,9 +11,6 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
-STATIC_DIR = ROOT / "ShadowPets"
-ANIMATION_DIR = STATIC_DIR / "Animations"
-SOURCE_DIR = ANIMATION_DIR / "source"
 PETS = (
     "Felis",
     "Corvus",
@@ -32,9 +30,9 @@ GIF_DURATIONS_MS = {
     "greet": (320, 190, 280, 190),
 }
 
-def opaque_palette() -> list[tuple[int, int, int]]:
+def opaque_palette(static_dir: Path) -> list[tuple[int, int, int]]:
     colors: set[tuple[int, int, int]] = set()
-    for path in STATIC_DIR.glob("*.png"):
+    for path in static_dir.glob("*.png"):
         for red, green, blue, alpha in Image.open(path).convert("RGBA").get_flattened_data():
             if alpha:
                 colors.add((red, green, blue))
@@ -231,12 +229,21 @@ def validate_animation(path: Path) -> None:
         raise ValueError(f"{path}: GIF is not configured to loop forever")
 
 
-def main() -> None:
-    palette = opaque_palette()
+def build(input_root: Path, output_root: Path) -> None:
+    """Build all derived animation assets.
+
+    ``input_root`` owns the approved static pets and source sheets. ``output_root``
+    may be a temporary directory, which lets CI prove reproducibility without
+    ever writing to tracked artwork.
+    """
+    static_dir = input_root / "ShadowPets"
+    source_dir = static_dir / "Animations" / "source"
+    animation_dir = output_root / "ShadowPets" / "Animations"
+    palette = opaque_palette(static_dir)
     palette_set = set(palette)
 
     for pet in PETS:
-        source = SOURCE_DIR / f"{pet}-sheet.png"
+        source = source_dir / f"{pet}-sheet.png"
         frames = split_sheet(Image.open(source).convert("RGBA"))
         crop = common_crop(frames)
         frames = [
@@ -246,7 +253,7 @@ def main() -> None:
             )
             for frame in frames
         ]
-        pet_dir = ANIMATION_DIR / pet
+        pet_dir = animation_dir / pet
         pet_dir.mkdir(parents=True, exist_ok=True)
         sheet = Image.new("RGBA", (384, 384), (0, 0, 0, 0))
         for index, frame in enumerate(frames):
@@ -257,19 +264,37 @@ def main() -> None:
             save_animation(pet_dir, animation, frames[row * 3 : row * 3 + 3], palette)
 
     for pet in PETS:
-        sheet = Image.open(ANIMATION_DIR / pet / "sheet.png")
+        sheet = Image.open(animation_dir / pet / "sheet.png")
         if sheet.size != (384, 384):
             raise ValueError(f"{pet}/sheet.png: expected 384x384, got {sheet.size}")
         for animation in ANIMATIONS:
-            validate_animation(ANIMATION_DIR / pet / f"{animation}.gif")
+            validate_animation(animation_dir / pet / f"{animation}.gif")
             for index in range(1, 4):
                 validate_frame(
-                    ANIMATION_DIR / pet / animation / f"{index:02d}.png",
+                    animation_dir / pet / animation / f"{index:02d}.png",
                     palette_set,
                 )
 
     print("Built 30 loops: 90 palette-locked 128x128 frames, 30 GIFs, 10 sheets")
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--input-root",
+        type=Path,
+        default=ROOT,
+        help="repository root containing the approved ShadowPets inputs",
+    )
+    parser.add_argument(
+        "--output-root",
+        type=Path,
+        default=ROOT,
+        help="destination root; use a temporary directory for non-mutating checks",
+    )
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
-    main()
+    args = parse_args()
+    build(args.input_root.resolve(), args.output_root.resolve())

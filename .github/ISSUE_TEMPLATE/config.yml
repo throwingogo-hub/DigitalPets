@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Preview the complete pack
+    url: https://throwingogo-hub.github.io/DigitalPets/
+    about: Check all 30 loops and three backdrop modes before reporting a visual issue.
+  - name: Reuse and attribution guide
+    url: https://github.com/throwingogo-hub/DigitalPets/blob/main/LICENSE-ASSETS.md
+    about: See what CC BY 4.0 allows and copy the practical credit text.
