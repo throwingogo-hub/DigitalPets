@@ -32,6 +32,10 @@ GIF_DURATIONS_MS = {
     "greet": (320, 190, 280, 190),
 }
 
+# The raw Luna sheet changes wings in the final greeting cell. Reusing the
+# greeting's rest pose keeps the exported loop on one wing: rest → wave → rest.
+FRAME_REPLACEMENTS = {"Luna": {8: 6}}
+
 
 def opaque_palette() -> list[tuple[int, int, int]]:
     colors: set[tuple[int, int, int]] = set()
@@ -247,6 +251,8 @@ def main() -> None:
             )
             for frame in frames
         ]
+        for target, source_index in FRAME_REPLACEMENTS.get(pet, {}).items():
+            frames[target] = frames[source_index].copy()
 
         pet_dir = ANIMATION_DIR / pet
         pet_dir.mkdir(parents=True, exist_ok=True)

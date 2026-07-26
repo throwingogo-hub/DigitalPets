@@ -18,6 +18,11 @@ and greeting feature change. The generated sheets are preserved in `source/`.
 sheet, scales every frame to 128×128 with nearest-neighbour sampling, restores
 the static collection's exact 17-colour palette, and writes hard alpha.
 
+Luna's raw sheet switched wings in the final greeting cell. The build replaces
+that cell with her greeting rest pose, producing a consistent
+rest → same-wing wave → rest loop while preserving the original generated
+source sheet.
+
 | Pet | Species | `{SPECIES_FEATURE}` |
 |---|---|---|
 | Felis | cat | the tail tip |
