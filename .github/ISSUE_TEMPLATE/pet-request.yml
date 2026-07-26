@@ -1,0 +1,31 @@
+name: New pet request
+description: Propose a species or a small, reusable animation for a future pack update.
+title: "[Request]: "
+labels: [enhancement]
+body:
+  - type: input
+    id: species
+    attributes:
+      label: Species or motion
+      placeholder: Moth companion or sleep loop
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Where would this be useful?
+      description: Describe the game/UI context and why the existing ten pets or three motions do not cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Silhouette or motion constraints
+      description: Note readability, anatomy, loop, or engine constraints—not a redesign of the shared ShadowPets style.
+  - type: checkboxes
+    id: license
+    attributes:
+      label: Licensing
+      options:
+        - label: I understand accepted visual contributions must be releasable under CC BY 4.0.
+          required: true
