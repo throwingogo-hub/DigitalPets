@@ -248,6 +248,12 @@ def validate_docs_and_site() -> None:
         fail(f"index.html: missing or incorrect social metadata: {wrong}")
     if audit.canonical != LIVE_URL:
         fail(f"index.html: canonical URL must be {LIVE_URL}")
+    if '"@type": "CreativeWork"' not in html or '"isAccessibleForFree": true' not in html:
+        fail("index.html: missing ShadowPets structured discovery metadata")
+    robots = (ROOT / "robots.txt").read_text()
+    sitemap = (ROOT / "sitemap.xml").read_text()
+    if f"Sitemap: {LIVE_URL}sitemap.xml" not in robots or f"<loc>{LIVE_URL}</loc>" not in sitemap:
+        fail("robots.txt and sitemap.xml must expose the canonical Motion Lab URL")
     for pet in PETS:
         if f'{{ name: "{pet}"' not in html:
             fail(f"index.html: gallery roster is missing {pet}")
@@ -392,7 +398,7 @@ if __name__ == "__main__":
         validate_rebuild()
     if args.check_package:
         validate_package()
-    print("Validated 10 pets, 90 PNG frames, 30 GIFs, 10 sheets, links, licensing, and social metadata")
+    print("Validated 10 pets, 90 PNG frames, 30 GIFs, 10 sheets, links, licensing, and discovery metadata")
     if args.check_rebuild:
         print("Rebuild check: pixel- and timing-reproducible; tracked artwork unchanged")
     if args.check_package:
