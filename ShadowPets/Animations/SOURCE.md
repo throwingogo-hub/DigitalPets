@@ -18,18 +18,19 @@ and greeting feature change. The generated sheets are preserved in `source/`.
 sheet, scales every frame to 128×128 with nearest-neighbour sampling, restores
 the static collection's exact 17-colour palette, and writes hard alpha.
 
-Luna's raw sheet switched wings in the final greeting cell. The build replaces
-that cell with her greeting rest pose, producing a consistent
-rest → same-wing wave → rest loop while preserving the original generated
-source sheet.
+Luna and Ursa were regenerated after their limb-based greetings produced
+ambiguous extra appendages. Their replacement sheets keep the complete set for
+each pet in one prompt image, but use non-limb greetings: Luna tilts her head
+while both wings remain resting; Ursa wiggles her ears while all paws remain
+planted. No frame-replacement workaround is needed in the build.
 
 | Pet | Species | `{SPECIES_FEATURE}` |
 |---|---|---|
 | Felis | cat | the tail tip |
 | Corvus | crow | one wing tip |
 | Vesper | fox | the large bushy tail tip |
-| Luna | owl | one small wing |
-| Ursa | bear cub | one front paw |
+| Luna | owl | the owl head angle; both wings stay resting |
+| Ursa | bear cub | the round ears and a small head nod; all paws stay planted |
 | Lupus | wolf pup | the tail tip |
 | Draco | small dragon | both wing tips |
 | Comet | bunny | both long ear tips |
@@ -53,3 +54,9 @@ Scene/backdrop: perfectly flat solid #FF00FF chroma-key background across the wh
 Constraints: exactly nine isolated frames of {PET}; no second character; no other species; no contact or cast shadow; no text; no watermark.
 Avoid: zoom changes, cropping, bust portraits, inconsistent scale, large pose changes, open-mouth voids, missing face, missing hoodie, missing T emblem, species drift, smooth edges, semi-transparent pixels.
 ```
+
+For Luna and Ursa, the final dedicated prompts replace the generic row-three
+line with the non-limb greeting described in the table. They also add a strict
+anatomy lock: Luna has exactly two wings inside the hoodie sleeves; Ursa has
+exactly two forelegs and two hind legs; no appendage may be added, forked,
+stacked, detached, or duplicated in any cell.
