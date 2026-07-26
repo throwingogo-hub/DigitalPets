@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en" data-backdrop="alpha">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Preview all idle, bounce, and greeting animations in the ShadowPets pixel-art collection.">
+  <meta name="theme-color" content="#090b12">
+  <title>ShadowPets Motion Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #07050a;
+      --night: #0d101a;
+      --panel: #151927;
+      --panel-2: #1e2031;
+      --line: #3d425c;
+      --muted: #969db9;
+      --paper: #f0f4f3;
+      --blue: #0e8cfb;
+      --cyan: #1bb3fe;
+      --pink: #fab3ad;
+      --shadow: 8px 8px 0 #05060a;
+      --radius: 2px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-width: 300px;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--paper);
+      background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        var(--night);
+      background-size: 32px 32px;
+      font-family: "Avenir Next", "Trebuchet MS", sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      opacity: .15;
+      background: repeating-linear-gradient(0deg, transparent 0 3px, #000 3px 4px);
+      mix-blend-mode: multiply;
+    }
+
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    button { font: inherit; }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1480px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 40px;
+      align-items: end;
+      min-height: 330px;
+      padding: 76px 0 48px;
+      border-bottom: 2px solid var(--paper);
+    }
+
+    .hero::after {
+      position: absolute;
+      right: 0;
+      bottom: -7px;
+      width: 92px;
+      height: 12px;
+      content: "";
+      background: var(--blue);
+      box-shadow: -104px 0 0 var(--pink);
+    }
+
+    .hero > * { min-width: 0; }
+
+    .eyebrow,
+    .micro,
+    .filter-label,
+    .motion-label,
+    .pet-index,
+    .status {
+      font-family: Menlo, Monaco, Consolas, monospace;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    h1 {
+      max-width: 940px;
+      margin: 0;
+      font-family: "Avenir Next Condensed", "DIN Condensed", Impact, sans-serif;
+      font-size: clamp(64px, 11vw, 154px);
+      font-stretch: condensed;
+      font-weight: 900;
+      letter-spacing: -.055em;
+      line-height: .76;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--paper);
+    }
+
+    .lede {
+      max-width: 680px;
+      margin: 32px 0 0;
+      color: #c9cee0;
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.55;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 92px);
+      border: 1px solid var(--line);
+      background: rgba(13,16,26,.85);
+      box-shadow: var(--shadow);
+    }
+
+    .stat {
+      padding: 18px 12px 16px;
+      text-align: center;
+    }
+
+    .stat + .stat { border-left: 1px solid var(--line); }
+
+    .stat strong {
+      display: block;
+      color: var(--cyan);
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: 27px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .toolbar-wrap {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      padding: 14px 0;
+      background: rgba(13,16,26,.9);
+      border-bottom: 1px solid rgba(150,157,185,.25);
+      backdrop-filter: blur(16px);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      margin-right: 6px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .control {
+      min-height: 40px;
+      padding: 0 14px;
+      color: #cdd2e3;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #111521;
+      cursor: pointer;
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: transform 120ms ease, color 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .control:hover { color: #fff; border-color: var(--cyan); transform: translateY(-2px); }
+    .control:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+    .control[aria-pressed="true"] { color: var(--ink); border-color: var(--cyan); background: var(--cyan); }
+    .control.playback { min-width: 126px; color: var(--paper); border-color: var(--paper); }
+
+    main { padding: 54px 0 80px; }
+
+    .section-head {
+      display: flex;
+      gap: 24px;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: "Avenir Next Condensed", "DIN Condensed", Impact, sans-serif;
+      font-size: clamp(38px, 6vw, 68px);
+      letter-spacing: -.035em;
+      line-height: .9;
+      text-transform: uppercase;
+    }
+
+    .status { color: var(--muted); font-size: 10px; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .gallery:not([data-filter="all"]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pet-card {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent, var(--blue));
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      animation: card-in 420ms both;
+      animation-delay: calc(var(--order) * 40ms);
+    }
+
+    .pet-card::before {
+      position: absolute;
+      right: -42px;
+      top: -42px;
+      width: 110px;
+      height: 110px;
+      border: 1px solid var(--accent, var(--blue));
+      content: "";
+      opacity: .2;
+      transform: rotate(45deg);
+    }
+
+    .card-head {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      min-height: 56px;
+      margin-bottom: 14px;
+    }
+
+    .portrait {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .pet-index { color: var(--accent, var(--blue)); font-size: 10px; }
+
+    h3 {
+      margin: 2px 0 0;
+      font-family: "Avenir Next Condensed", "DIN Condensed", Impact, sans-serif;
+      font-size: 30px;
+      letter-spacing: -.01em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .species {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .loops {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .gallery:not([data-filter="all"]) .loops { grid-template-columns: 1fr; }
+
+    .gallery[data-filter="idle"] .loop:not([data-motion="idle"]),
+    .gallery[data-filter="bounce"] .loop:not([data-motion="bounce"]),
+    .gallery[data-filter="greet"] .loop:not([data-motion="greet"]) { display: none; }
+
+    .loop {
+      position: relative;
+      min-width: 0;
+      padding: 0;
+      overflow: hidden;
+      color: inherit;
+      border: 1px solid #343950;
+      border-radius: var(--radius);
+      background: none;
+      cursor: zoom-in;
+      text-align: left;
+    }
+
+    .loop:hover { border-color: var(--accent, var(--blue)); }
+    .loop:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+    .sprite-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      overflow: hidden;
+      background-color: #080a11;
+      background-image:
+        linear-gradient(45deg, #131725 25%, transparent 25%),
+        linear-gradient(-45deg, #131725 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #131725 75%),
+        linear-gradient(-45deg, transparent 75%, #131725 75%);
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-size: 16px 16px;
+    }
+
+    html[data-backdrop="night"] .sprite-stage { background: #07050a; }
+    html[data-backdrop="paper"] .sprite-stage { background: #e6e8e6; }
+
+    .sprite-stage img {
+      width: min(92%, 168px);
+      aspect-ratio: 1;
+      object-fit: contain;
+      image-rendering: pixelated;
+      transition: transform 140ms steps(2, end);
+    }
+
+    .gallery:not([data-filter="all"]) .sprite-stage img { width: min(82%, 220px); }
+    .loop:hover img { transform: scale(1.045); }
+
+    .motion-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 34px;
+      padding: 0 9px;
+      color: #d7dbea;
+      background: #10131e;
+      font-size: 9px;
+    }
+
+    .motion-label::after { color: var(--accent, var(--blue)); content: "↗"; font-size: 13px; }
+
+    .footer {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px 0 46px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer a { color: var(--cyan); font-weight: 800; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    dialog {
+      width: min(720px, calc(100% - 24px));
+      padding: 0;
+      color: var(--paper);
+      border: 1px solid var(--paper);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 16px 16px 0 rgba(0,0,0,.75);
+    }
+
+    dialog::backdrop { background: rgba(2,3,7,.82); backdrop-filter: blur(5px); }
+
+    .viewer-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(230px, .65fr);
+    }
+
+    .viewer-stage {
+      display: grid;
+      place-items: center;
+      min-height: 480px;
+      background-color: #080a11;
+      background-image:
+        linear-gradient(45deg, #171b2a 25%, transparent 25%),
+        linear-gradient(-45deg, #171b2a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #171b2a 75%),
+        linear-gradient(-45deg, transparent 75%, #171b2a 75%);
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+      background-size: 32px 32px;
+    }
+
+    .viewer-stage img {
+      width: min(88%, 448px);
+      image-rendering: pixelated;
+    }
+
+    .viewer-copy { position: relative; padding: 30px 24px; border-left: 1px solid var(--line); }
+
+    .viewer-copy h2 { margin: 6px 0 4px; font-size: 48px; }
+    .viewer-copy p { margin: 0; color: var(--muted); }
+
+    .close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 38px;
+      height: 38px;
+      color: var(--paper);
+      border: 1px solid var(--line);
+      background: var(--night);
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .close:hover { color: var(--ink); background: var(--pink); }
+
+    .frame-links {
+      display: grid;
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .asset-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      font-family: Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .asset-link:hover { color: var(--ink); border-color: var(--cyan); background: var(--cyan); }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1040px) {
+      .hero { grid-template-columns: 1fr; }
+      .stats { justify-self: start; }
+      .gallery:not([data-filter="all"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: calc(100% - 24px); }
+      .hero { min-height: auto; padding: 54px 0 38px; }
+      h1 { font-size: clamp(48px, 17vw, 80px); }
+      .stats { width: 100%; grid-template-columns: repeat(3, 1fr); }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .control-group { width: 100%; }
+      .control { flex: 1; }
+      .filter-label { width: 100%; margin: 0 0 2px; }
+      .section-head { align-items: start; flex-direction: column; }
+      .gallery,
+      .gallery:not([data-filter="all"]) { grid-template-columns: 1fr; }
+      .loops { gap: 6px; }
+      .viewer-grid { grid-template-columns: 1fr; }
+      .viewer-stage { min-height: 340px; }
+      .viewer-copy { border-top: 1px solid var(--line); border-left: 0; }
+      .footer { align-items: start; flex-direction: column; }
+    }
+
+    @media (max-width: 390px) {
+      .pet-card { padding: 12px; }
+      .portrait { width: 44px; height: 44px; }
+      h3 { font-size: 26px; }
+      .species { display: none; }
+      .motion-label { justify-content: center; padding: 0 4px; letter-spacing: .04em; }
+      .motion-label::after { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell hero">
+    <div>
+      <p class="eyebrow">Throwingogo / Motion Archive 01</p>
+      <h1>ShadowPets <span>Motion Lab</span></h1>
+      <p class="lede">Thirty tiny loops. Ten night-black companions. Inspect every idle, bounce, and species-specific greeting on the background where your game will actually use it.</p>
+    </div>
+    <div class="stats" aria-label="Collection statistics">
+      <div class="stat"><strong>10</strong><span>Pets</span></div>
+      <div class="stat"><strong>30</strong><span>Loops</span></div>
+      <div class="stat"><strong>90</strong><span>Frames</span></div>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="shell toolbar" aria-label="Preview controls">
+      <div class="control-group" id="filters">
+        <span class="filter-label">Motion</span>
+        <button class="control" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="control" type="button" data-filter="idle" aria-pressed="false">Idle</button>
+        <button class="control" type="button" data-filter="bounce" aria-pressed="false">Bounce</button>
+        <button class="control" type="button" data-filter="greet" aria-pressed="false">Greet</button>
+      </div>
+      <div class="control-group">
+        <span class="filter-label">Backdrop</span>
+        <button class="control" type="button" data-backdrop="night" aria-pressed="false">Night</button>
+        <button class="control" type="button" data-backdrop="alpha" aria-pressed="true">Alpha</button>
+        <button class="control" type="button" data-backdrop="paper" aria-pressed="false">Paper</button>
+        <button class="control playback" id="playback" type="button" aria-pressed="true">Ⅱ Pause all</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell">
+    <div class="section-head">
+      <h2>Animation roster</h2>
+      <p class="status" id="status" aria-live="polite">Showing 30 / 30 loops</p>
+    </div>
+    <section class="gallery" id="gallery" data-filter="all" aria-label="ShadowPets animation gallery"></section>
+  </main>
+
+  <footer class="shell footer">
+    <span>128×128 PNG frames · hard alpha · shared 17-colour palette</span>
+    <span><a href="README.md">Read the pack notes</a> · <a href="ShadowPets/Animations/SOURCE.md">View generation source</a></span>
+  </footer>
+
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-grid">
+      <div class="viewer-stage"><img id="viewer-image" src="ShadowPets/Felis.png" alt="Felis preview"></div>
+      <div class="viewer-copy">
+        <button class="close" id="viewer-close" type="button" aria-label="Close preview">×</button>
+        <p class="micro" id="viewer-motion"></p>
+        <h2 id="viewer-title"></h2>
+        <p id="viewer-species"></p>
+        <div class="frame-links" id="viewer-links"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const pets = [
+      { name: "Felis",  species: "cat",       accent: "#0e8cfb" },
+      { name: "Corvus", species: "crow",      accent: "#96a0c0" },
+      { name: "Vesper", species: "fox",       accent: "#1bb3fe" },
+      { name: "Luna",   species: "owl",       accent: "#f0f4f3" },
+      { name: "Ursa",   species: "bear cub",  accent: "#0e8cfb" },
+      { name: "Lupus",  species: "wolf pup",  accent: "#606d99" },
+      { name: "Draco",  species: "dragon",    accent: "#1bb3fe" },
+      { name: "Comet",  species: "bunny",     accent: "#f0f4f3" },
+      { name: "Nova",   species: "axolotl",   accent: "#1bb3fe" },
+      { name: "Frost",  species: "penguin",   accent: "#fab3ad" }
+    ];
+    const motions = ["idle", "bounce", "greet"];
+    const gallery = document.querySelector("#gallery");
+    const status = document.querySelector("#status");
+    const playback = document.querySelector("#playback");
+    const viewer = document.querySelector("#viewer");
+    let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const asset = (pet, motion, extension = "gif") => `ShadowPets/Animations/${pet}/${motion}.${extension}`;
+    const frame = (pet, motion, index) => `ShadowPets/Animations/${pet}/${motion}/${String(index).padStart(2, "0")}.png`;
+
+    gallery.innerHTML = pets.map((pet, petIndex) => `
+      <article class="pet-card" style="--order:${petIndex};--accent:${pet.accent}">
+        <header class="card-head">
+          <img class="portrait" src="ShadowPets/${pet.name}.png" alt="" width="54" height="54">
+          <div><span class="pet-index">Unit ${String(petIndex + 1).padStart(2, "0")}</span><h3>${pet.name}</h3></div>
+          <span class="species">${pet.species}</span>
+        </header>
+        <div class="loops">
+          ${motions.map(motion => `
+            <button class="loop" type="button" data-pet="${pet.name}" data-species="${pet.species}" data-motion="${motion}" aria-label="Open ${pet.name} ${motion} animation">
+              <span class="sprite-stage"><img src="${paused ? frame(pet.name, motion, 1) : asset(pet.name, motion)}" data-gif="${asset(pet.name, motion)}" data-still="${frame(pet.name, motion, 1)}" alt="${pet.name} ${motion} animation" width="128" height="128" loading="lazy"></span>
+              <span class="motion-label">${motion}</span>
+            </button>`).join("")}
+        </div>
+      </article>`).join("");
+
+    function setPressed(group, active) {
+      group.querySelectorAll("button").forEach(button => {
+        const value = button.dataset.filter ?? button.dataset.backdrop;
+        button.setAttribute("aria-pressed", String(value === active));
+      });
+    }
+
+    document.querySelector("#filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      const filter = button.dataset.filter;
+      gallery.dataset.filter = filter;
+      setPressed(document.querySelector("#filters"), filter);
+      const shown = filter === "all" ? 30 : 10;
+      status.textContent = `Showing ${shown} / 30 loops`;
+    });
+
+    document.querySelectorAll("button[data-backdrop]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.documentElement.dataset.backdrop = button.dataset.backdrop;
+        setPressed(button.closest(".control-group"), button.dataset.backdrop);
+      });
+    });
+
+    function applyPlayback() {
+      document.querySelectorAll(".sprite-stage img").forEach(image => {
+        image.src = paused ? image.dataset.still : `${image.dataset.gif}?play=${Date.now()}`;
+      });
+      playback.setAttribute("aria-pressed", String(!paused));
+      playback.textContent = paused ? "▶ Play all" : "Ⅱ Pause all";
+      status.textContent = paused ? "Animations paused on frame 01" : `Showing ${gallery.dataset.filter === "all" ? 30 : 10} / 30 loops`;
+    }
+
+    playback.addEventListener("click", () => { paused = !paused; applyPlayback(); });
+    applyPlayback();
+
+    gallery.addEventListener("click", event => {
+      const loop = event.target.closest(".loop");
+      if (!loop) return;
+      const { pet, species, motion } = loop.dataset;
+      const image = document.querySelector("#viewer-image");
+      image.src = asset(pet, motion);
+      image.alt = `${pet} ${motion} animation enlarged`;
+      document.querySelector("#viewer-title").textContent = pet;
+      document.querySelector("#viewer-motion").textContent = `${motion} loop / 128×128`;
+      document.querySelector("#viewer-species").textContent = `${species} · 3 unique PNG frames · 4-frame ping-pong GIF`;
+      document.querySelector("#viewer-links").innerHTML = [1, 2, 3].map(index => `<a class="asset-link" href="${frame(pet, motion, index)}" download><span>Frame ${String(index).padStart(2, "0")}</span><span>PNG ↓</span></a>`).join("") + `<a class="asset-link" href="${asset(pet, motion)}" download><span>Loop</span><span>GIF ↓</span></a>`;
+      viewer.showModal();
+    });
+
+    document.querySelector("#viewer-close").addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", event => {
+      if (event.target === viewer) viewer.close();
+    });
+  </script>
+</body>
+</html>

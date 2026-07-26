@@ -2,6 +2,8 @@
 
 **ShadowPets** — a collection of ten pixel-art companions.
 
+**[Open the live animation preview →](https://throwingogo-hub.github.io/DigitalPets/)**
+
 Each one is a small black creature in a dark hoodie with a blue **T** on the
 chest and big, bright eyes. They're named after constellations and the things
 you find in a night sky.
