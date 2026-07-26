@@ -284,6 +284,34 @@ def visual_fingerprint() -> dict[str, str]:
     }
 
 
+def visuals_match(left: Path, right: Path) -> bool:
+    """Compare rendered pixels and GIF timing without depending on encoder bytes."""
+    if left.suffix.lower() == ".png":
+        with Image.open(left) as left_image, Image.open(right) as right_image:
+            if left_image.size != right_image.size:
+                return False
+            return ImageChops.difference(left_image.convert("RGBA"), right_image.convert("RGBA")).getbbox() is None
+
+    if left.suffix.lower() == ".gif":
+        with Image.open(left) as left_image, Image.open(right) as right_image:
+            if (
+                left_image.size != right_image.size
+                or left_image.n_frames != right_image.n_frames
+                or left_image.info.get("loop", 0) != right_image.info.get("loop", 0)
+            ):
+                return False
+            for frame_index in range(left_image.n_frames):
+                left_image.seek(frame_index)
+                right_image.seek(frame_index)
+                if left_image.info.get("duration") != right_image.info.get("duration"):
+                    return False
+                if ImageChops.difference(left_image.convert("RGBA"), right_image.convert("RGBA")).getbbox() is not None:
+                    return False
+            return True
+
+    return left.read_bytes() == right.read_bytes()
+
+
 def validate_rebuild() -> None:
     before = visual_fingerprint()
     with tempfile.TemporaryDirectory(prefix="shadowpets-rebuild-") as temporary:
@@ -307,10 +335,10 @@ def validate_rebuild() -> None:
         drift = [
             path
             for path in sorted(generated)
-            if not (output / path).is_file() or (output / path).read_bytes() != (ROOT / path).read_bytes()
+            if not (output / path).is_file() or not visuals_match(output / path, ROOT / path)
         ]
         if drift:
-            fail(f"Tracked animations are not byte-for-byte reproducible: {drift[:10]}")
+            fail(f"Tracked animations are not pixel- and timing-reproducible: {drift[:10]}")
     if visual_fingerprint() != before:
         fail("Reproducibility check mutated a tracked visual asset")
 
@@ -347,7 +375,11 @@ def validate_package() -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check-rebuild", action="store_true", help="rebuild in a temporary directory and compare bytes")
+    parser.add_argument(
+        "--check-rebuild",
+        action="store_true",
+        help="rebuild in a temporary directory and compare rendered pixels and animation timing",
+    )
     parser.add_argument("--check-package", action="store_true", help="build the release archive twice and verify it")
     return parser.parse_args()
 
@@ -362,6 +394,6 @@ if __name__ == "__main__":
         validate_package()
     print("Validated 10 pets, 90 PNG frames, 30 GIFs, 10 sheets, links, licensing, and social metadata")
     if args.check_rebuild:
-        print("Rebuild check: byte-for-byte reproducible; tracked artwork unchanged")
+        print("Rebuild check: pixel- and timing-reproducible; tracked artwork unchanged")
     if args.check_package:
         print("Release check: deterministic 140-asset ZIP with verified SHA-256 manifest")

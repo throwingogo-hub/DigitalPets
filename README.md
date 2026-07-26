@@ -102,7 +102,8 @@ anatomy corrections are documented in
 The asset validator enforces the public promise: exact pet/frame/GIF counts,
 dimensions, hard alpha, shared palette, GIF timing, packed-sheet fidelity,
 README/site links, licensing copy, social metadata, and a non-mutating
-byte-for-byte rebuild. Release packaging is deterministic and verified twice.
+pixel- and timing-exact rebuild across platforms. Release packaging is
+deterministic and verified twice.
 
 ```bash
 python3 -m pip install -r requirements-dev.txt
